@@ -1,0 +1,28 @@
+name: Construire l'app iOS
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ios/**"]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Projet
+        working-directory: ios
+        run: xcodegen generate
+      - name: Compiler (sans signature : Sideloadly signe ensuite)
+        working-directory: ios
+        run: |
+          xcodebuild -project MacroTerminal.xcodeproj -scheme MacroTerminal -configuration Release \
+            -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Fabriquer le .ipa
+        run: |
+          mkdir Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/MacroTerminal.app Payload/
+          zip -qr MacroTerminal.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacroTerminal-ipa
+          path: MacroTerminal.ipa
