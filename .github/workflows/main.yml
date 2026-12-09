@@ -8,7 +8,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - name: Projet
-        working-directory: ios
+        working-directory: pkg/ios
         run: xcodegen generate
       - name: Compiler
         working-directory: ios
@@ -18,7 +18,7 @@ jobs:
       - name: Fabriquer le ipa
         run: |
           mkdir Payload
-          cp -R ios/build/Build/Products/Release-iphoneos/MacroTerminal.app Payload/
+          cp -R pkg/ios/build/.../Products/Release-iphoneos/MacroTerminal.app Payload/
           zip -qr MacroTerminal.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
